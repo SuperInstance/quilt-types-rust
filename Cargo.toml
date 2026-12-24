@@ -1,0 +1,24 @@
+[package]
+name = "quilt-types"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+license = "MIT"
+description = "The DECLARATION layer of Quilt: the 5 opcodes as typed, serializable, queryable cell-graphs."
+readme = "README.md"
+keywords = ["quilt", "cell-graph", "opcodes", "declaration"]
+categories = ["data-structures"]
+repository = "https://github.com/SuperInstance/quilt-types-rust"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"
+
+[package.metadata.docs.rs]
+all-features = true
+[[example]]
+name = "validate"
+path = "examples/validate.rs"
