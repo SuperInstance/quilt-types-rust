@@ -196,10 +196,7 @@ pub struct Tick {
 
 impl Default for Tick {
     fn default() -> Self {
-        Self {
-            dt: 1.0,
-            at: 0.0,
-        }
+        Self { dt: 1.0, at: 0.0 }
     }
 }
 
@@ -450,9 +447,10 @@ impl CellGraph {
                     *frame.last_mut().expect("frame non-empty in loop") += 1;
                     match color.get(v).copied().unwrap_or(WHITE) {
                         GRAY => {
-                            let idx = path.iter().position(|&n| n == v).expect(
-                                "a gray node is always on the current DFS path",
-                            );
+                            let idx = path
+                                .iter()
+                                .position(|&n| n == v)
+                                .expect("a gray node is always on the current DFS path");
                             let mut cycle: Vec<String> =
                                 path[idx..].iter().map(|s| (*s).to_string()).collect();
                             cycle.push(v.to_string());
