@@ -67,6 +67,18 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+/// JSON has no NaN or infinity and would write `null`, which does not load
+/// again, so saving such a number is an error.
+fn finite<S: serde::Serializer>(v: &f64, s: S) -> Result<S::Ok, S::Error> {
+    if v.is_finite() {
+        s.serialize_f64(*v)
+    } else {
+        Err(serde::ser::Error::custom(format!(
+            "cannot save non-finite number {v}"
+        )))
+    }
+}
+
 fn default_true() -> bool {
     true
 }
@@ -99,7 +111,7 @@ pub struct Bind {
     /// Creation timestamp (seconds since the Unix epoch, or any
     /// caller-chosen clock). Defaults to `0.0` to keep serialization
     /// deterministic; inject wall-clock time explicitly if you want it.
-    #[serde(default)]
+    #[serde(default, serialize_with = "finite")]
     pub created_at: f64,
 }
 
@@ -130,7 +142,7 @@ pub struct Link {
     /// Relation label. Only meaningful relative to other links.
     pub relation: String,
     /// Edge weight. Defaults to `1.0`.
-    #[serde(default = "default_weight")]
+    #[serde(default = "default_weight", serialize_with = "finite")]
     pub weight: f64,
 }
 
@@ -187,10 +199,10 @@ pub struct View {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Tick {
     /// Step size in time units. Defaults to `1.0`.
-    #[serde(default = "default_dt")]
+    #[serde(default = "default_dt", serialize_with = "finite")]
     pub dt: f64,
     /// Instant the tick occurs at. Defaults to `0.0`.
-    #[serde(default)]
+    #[serde(default, serialize_with = "finite")]
     pub at: f64,
 }
 
@@ -556,3 +568,7 @@ pub fn gold_demo() -> CellGraph {
         .tick(1.0);
     g
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
