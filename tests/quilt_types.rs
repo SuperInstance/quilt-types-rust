@@ -281,3 +281,38 @@ fn gold_demo_serde_shape_matches_reference() {
     assert!(l0.get("relation").is_some());
     assert!(l0.get("weight").is_some());
 }
+
+#[test]
+fn non_finite_numbers_are_refused_on_save() {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let mut g = CellGraph::new();
+        g.link("a", "b", "depends_on", bad);
+        assert!(g.to_json().is_err(), "weight {bad}");
+        assert!(serde_json::to_string(&g).is_err());
+        let mut g = CellGraph::new();
+        g.tick_at(bad, 0.0);
+        assert!(g.to_json().is_err(), "dt {bad}");
+        let mut g = CellGraph::new();
+        g.bind_with("a", serde_json::json!(1), true, bad);
+        assert!(g.to_json().is_err(), "created_at {bad}");
+    }
+}
+
+#[test]
+fn finite_numbers_load_back_bit_for_bit() {
+    let mut seed = 0x9E37_79B9_7F4A_7C15u64;
+    let mut g = CellGraph::new();
+    while g.links.len() < 2000 {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        let w = f64::from_bits(seed);
+        if w.is_finite() {
+            g.link("a", "b", "r", w);
+        }
+    }
+    let back = CellGraph::from_json(&g.to_json().unwrap()).unwrap();
+    for (x, y) in g.links.iter().zip(&back.links) {
+        assert_eq!(x.weight.to_bits(), y.weight.to_bits(), "{}", x.weight);
+    }
+}

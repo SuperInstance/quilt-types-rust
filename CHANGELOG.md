@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1]
+
+### Fixed
+
+- A NaN or infinite `weight`, `dt`, `at` or `created_at` was saved as `null`,
+  which could not be loaded. Saving it is now an error.
+- Finite floats load back bit for bit (`serde_json/float_roundtrip`).
+
 ## [0.1.0] - 2026-12-24
 
 ### Added

@@ -68,12 +68,21 @@ byte-compatible with the reference Python implementation's `to_json()` /
 `from_json()`. Timestamps default to `0.0` so serialization stays
 deterministic — inject wall-clock time explicitly if you want it.
 
+Saving a NaN or infinite number is an error, because JSON cannot hold one.
+
 ## The gold demo
 
 `gold_demo()` builds the reference graph of the polyformalism: a quilt
 cell, a Cordis plugin, a spreadsheet, a MUD room, a TTRPG stat block, a
 boat in a bay, a model weight, and a pub/sub bus — all expressed with
 nothing but the 5 opcodes, plus effects, views, and one tick.
+
+## Version history
+
+| Version | Released | What changed |
+|---|---|---|
+| 0.1.1 | see crates.io | Non-finite numbers are refused on save; floats load back exactly. |
+| 0.1.0 | see crates.io | First release. |
 
 ## License
 
