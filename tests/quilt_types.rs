@@ -119,7 +119,12 @@ fn transitive_closure() {
         .link_unit("a", "b", "depends_on")
         .link_unit("b", "c", "depends_on");
     let r = g.reachable("a", None);
-    assert_eq!(r, ["a".to_string(), "b".to_string(), "c".to_string()].into_iter().collect());
+    assert_eq!(
+        r,
+        ["a".to_string(), "b".to_string(), "c".to_string()]
+            .into_iter()
+            .collect()
+    );
 }
 
 #[test]
@@ -155,7 +160,10 @@ fn dependents_of() {
         .link_unit("B1", "A2", "depends_on")
         .link_unit("C1", "A1", "depends_on");
     let d = g.dependents_of("A1");
-    assert_eq!(d, ["B1".to_string(), "C1".to_string()].into_iter().collect());
+    assert_eq!(
+        d,
+        ["B1".to_string(), "C1".to_string()].into_iter().collect()
+    );
     assert!(g.dependents_of("nobody").is_empty());
 }
 
@@ -176,7 +184,9 @@ fn cycle_path_reported() {
     for w in cyc.windows(2) {
         let (from, to) = (&w[0], &w[1]);
         assert!(
-            g.links.iter().any(|l| l.a == *from && l.b == *to && l.relation == "depends_on"),
+            g.links
+                .iter()
+                .any(|l| l.a == *from && l.b == *to && l.relation == "depends_on"),
             "edge {from} -> {to} must exist"
         );
     }
@@ -238,7 +248,10 @@ fn gold_demo_queries() {
     let g = gold_demo();
     // Spreadsheet closure: B1 -> A1, A2 (2 hops) but not back.
     assert_eq!(g.reachable("B1", Some("depends_on")).len(), 3);
-    assert_eq!(g.dependents_of("A1"), ["B1".to_string()].into_iter().collect());
+    assert_eq!(
+        g.dependents_of("A1"),
+        ["B1".to_string()].into_iter().collect()
+    );
     assert!(g.has_cycle("depends_on").is_none());
     // The relation filter keeps "in"/"observed"/"coeffect:config" out.
     let r = g.reachable("user:1", Some("depends_on"));
@@ -247,7 +260,9 @@ fn gold_demo_queries() {
     let r_in = g.reachable("user:1", Some("in"));
     assert_eq!(
         r_in,
-        ["room:1".to_string(), "user:1".to_string()].into_iter().collect()
+        ["room:1".to_string(), "user:1".to_string()]
+            .into_iter()
+            .collect()
     );
 }
 

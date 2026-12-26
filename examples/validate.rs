@@ -11,12 +11,27 @@ fn main() {
 
     // All 21 published crates
     let crates = [
-        "ksim", "ba-capacity", "branch-rct", "transition-channel",
-        "quilt-subleq", "quilt-vm", "quilt-rust-vibe", "knowledge-vault",
-        "quilt-timesfm-rust", "quilt-edge-arch", "constraint-theory-core",
-        "quilt-egg", "quilt-core", "quilt-adapters", "quilt-link",
-        "quilt-opt", "quilt-cycle", "phi-address", "training-throttle",
-        "phi-lattice", "quilt-state",
+        "ksim",
+        "ba-capacity",
+        "branch-rct",
+        "transition-channel",
+        "quilt-subleq",
+        "quilt-vm",
+        "quilt-rust-vibe",
+        "knowledge-vault",
+        "quilt-timesfm-rust",
+        "quilt-edge-arch",
+        "constraint-theory-core",
+        "quilt-egg",
+        "quilt-core",
+        "quilt-adapters",
+        "quilt-link",
+        "quilt-opt",
+        "quilt-cycle",
+        "phi-address",
+        "training-throttle",
+        "phi-lattice",
+        "quilt-state",
     ];
     for c in &crates {
         g.bind(*c, serde_json::Value::Null);
@@ -58,7 +73,10 @@ fn main() {
     let s2 = g2.stats();
     assert_eq!(s1.n_binds, s2.n_binds);
     assert_eq!(s1.n_links, s2.n_links);
-    println!("✓ serde round-trip: {} binds, {} links preserved", s1.n_binds, s1.n_links);
+    println!(
+        "✓ serde round-trip: {} binds, {} links preserved",
+        s1.n_binds, s1.n_links
+    );
 
     // 5. Add a fake cycle — now detect it
     g.link("quilt-core", "quilt-adapters", "depends_on", 1.0);
